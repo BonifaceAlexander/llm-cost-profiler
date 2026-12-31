@@ -205,9 +205,32 @@ python examples/<file>.py
 | `openai_integration.py` | Real OpenAI client usage |
 | `langchain_integration.py` | Decorator wrapper over LangChain |
 | `langgraph_step_attribution.py` | Per-node cost attribution over a real LangGraph `StateGraph` |
+| [`export_step_usage.py`](examples/export_step_usage.py) | Export token counts for one graph step for repricing |
 | `litellm_pricing_example.py` | Pricing calls with litellm's maintained pricing table |
 | `fastapi_server.py` | API endpoint that tracks cost per request |
 | `batch_job.py` | Batch summarization worker |
+
+### Reprice a single graph step
+
+`report_by_step()` includes node timings in its call count. To price just the
+model calls, run the LangGraph example once with a fresh log, then export one
+step. The example uses synthetic token counts and needs the `langgraph` extra.
+
+```bash
+python examples/langgraph_step_attribution.py
+python examples/export_step_usage.py langgraph_costs.jsonl generate_answer > usage.json
+```
+
+The sample contains one `gpt-4.1` call with 1,200 input and 400 output tokens.
+The exporter leaves out the `__node__` timing row, tags and estimated
+`cost_usd`. It reads the whole log, so repeated runs add more calls.
+
+For example, [Reduce AI Costs](https://github.com/cheaper-inference/reduce-ai-costs)
+can compare this sample at provider list prices and Cheaper Inference rates.
+Run `reduce-ai-costs --usage usage.json` in a directory containing just the
+export. The CLI fetches a public price list unless you pass `--catalog FILE`.
+Use this example only for ordinary uncached text calls. The log lacks a
+cache breakdown and actual billed charges.
 
 ## How the decorator works
 
